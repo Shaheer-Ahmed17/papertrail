@@ -9,11 +9,11 @@
     "start": "next start",
     "lint": "eslint"
   },
-  
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/extension-text-style": "^3.35.3",
     "@tiptap/extension-underline": "^3.35.3",
     "@tiptap/html": "^3.35.3",
     "@tiptap/pm": "^3.35.3",

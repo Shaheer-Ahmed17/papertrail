@@ -1,64 +1,57 @@
-
 import { Suspense } from "react";
-import { io } from "next/cache";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/supabase/server";
 import DashboardClient from "@/components/documents/dashboard-client";
 import LogoutButton from "@/components/layout/logout-button";
 
-function DashboardLoading() {
+function Logo() {
   return (
-    <main className="min-h-screen bg-[#f7f7f5]">
-      <header className="border-b border-slate-200 bg-white px-6 py-5">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Papertrail
-        </h1>
-        <p className="text-sm text-slate-500">Your workspace</p>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-6 py-20 text-center text-slate-500">
-        Loading your workspace...
+    <div className="flex items-center gap-3">
+      <div className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm">
+        P
       </div>
-    </main>
+      <div className="leading-tight">
+        <p className="font-semibold tracking-tight text-slate-900">Papertrail</p>
+        <p className="text-xs text-slate-500">Your workspace</p>
+      </div>
+    </div>
   );
 }
 
 async function DashboardContent() {
-  await io();
-
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    redirect("/login");
-  }
+  await connection();
+  const { user } = await getUser();
+  if (!user) redirect("/login");
 
   return (
-    <main className="min-h-screen bg-[#f7f7f5]">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-5">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Papertrail
-          </h1>
-          <p className="text-sm text-slate-500">Your workspace</p>
+    <>
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+          <Logo />
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm text-slate-500 sm:block">{user.email}</span>
+            <LogoutButton />
+          </div>
         </div>
-
-        <LogoutButton />
       </header>
-
       <DashboardClient />
-    </main>
+    </>
   );
 }
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
-      <DashboardContent />
-    </Suspense>
+    <main className="min-h-screen bg-[#f6f5f1]">
+      <Suspense
+        fallback={
+          <div className="grid min-h-screen place-items-center text-sm text-slate-500">
+            Loading your workspace...
+          </div>
+        }
+      >
+        <DashboardContent />
+      </Suspense>
+    </main>
   );
 }

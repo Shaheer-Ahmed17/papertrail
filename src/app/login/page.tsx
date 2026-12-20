@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -12,122 +11,118 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setMessage("");
+    setBusy(true);
+    setError("");
+    setNotice("");
 
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-
-        router.push("/dashboard");
-        router.refresh();
       } else {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-
+        const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-
-        if (data.session) {
-          router.push("/dashboard");
-          router.refresh();
-        } else {
-          setMessage("Account created. Check your email to confirm your account.");
+        if (!data.session) {
+          setNotice("Account created. Check your email to confirm, then log in.");
+          setBusy(false);
+          return;
         }
       }
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Something went wrong.");
-    } finally {
-      setLoading(false);
+      router.push("/dashboard");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setBusy(false);
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        <h1 className="text-3xl font-bold tracking-tight">Papertrail</h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Your ideas, organized in one place.
-        </p>
-
-        <div className="mt-8 grid grid-cols-2 rounded-lg bg-slate-800 p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setMessage("");
-            }}
-            className={`rounded-md py-2 text-sm ${
-              mode === "login" ? "bg-blue-600 text-white" : "text-slate-300"
-            }`}
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("signup");
-              setMessage("");
-            }}
-            className={`rounded-md py-2 text-sm ${
-              mode === "signup" ? "bg-blue-600 text-white" : "text-slate-300"
-            }`}
-          >
-            Sign Up
-          </button>
+    <main className="grid min-h-screen place-items-center bg-[#f6f5f1] px-4">
+      <div className="fade-up w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-xl font-bold text-white shadow-lg shadow-indigo-200">
+            P
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Papertrail</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {mode === "login" ? "Welcome back. Log in to continue." : "Create an account to get started."}
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form
+          onSubmit={submit}
+          className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_16px_40px_-16px_rgba(0,0,0,0.14)]"
+        >
           <div>
-            <label className="mb-2 block text-sm text-slate-300">Email</label>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+              Email
+            </label>
             <input
+              id="email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-400"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-slate-300">Password</label>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+              Password
+            </label>
             <input
+              id="password"
               type="password"
               required
               minLength={6}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none placeholder:text-slate-400"
             />
           </div>
 
-          {message && (
-            <p className="rounded-lg bg-slate-800 p-3 text-sm text-amber-300">
-              {message}
+          {error && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          )}
+          {notice && (
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+              {notice}
             </p>
           )}
 
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-blue-600 py-3 font-medium hover:bg-blue-500 disabled:opacity-50"
+            disabled={busy}
+            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50"
           >
-            {loading ? "Please wait..." : mode === "login" ? "Login" : "Create account"}
+            {busy ? "Please wait..." : mode === "login" ? "Log in" : "Sign up"}
           </button>
         </form>
+
+        <p className="mt-5 text-center text-sm text-slate-500">
+          {mode === "login" ? "New here?" : "Already have an account?"}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "login" ? "signup" : "login");
+              setError("");
+              setNotice("");
+            }}
+            className="font-medium text-indigo-600 hover:text-indigo-500"
+          >
+            {mode === "login" ? "Create an account" : "Log in"}
+          </button>
+        </p>
       </div>
     </main>
   );

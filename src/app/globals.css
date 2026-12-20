@@ -32,3 +32,35 @@ body {
   height: 0;
   pointer-events: none;
 }
+
+html { -webkit-font-smoothing: antialiased; }
+body { background: #f6f5f1; }
+::selection { background: #c7d2fe; }
+
+button:focus-visible, input:focus-visible, select:focus-visible, label:focus-within {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.tiptap { font-size: 1.0625rem; line-height: 1.75; color: #1e293b; }
+.tiptap h1, .tiptap h2 { letter-spacing: -0.02em; color: #0f172a; }
+.tiptap ul li::marker, .tiptap ol li::marker { color: #94a3b8; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .25s ease-out both; }
+
+html { -webkit-font-smoothing: antialiased; }
+body { background: #f6f5f1; }
+::selection { background: #c7d2fe; }
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.tiptap { font-size: 1.0625rem; line-height: 1.75; color: #1e293b; }
+.tiptap h1, .tiptap h2 { letter-spacing: -0.02em; color: #0f172a; }
+.tiptap ul li::marker, .tiptap ol li::marker { color: #94a3b8; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .25s ease-out both; }
